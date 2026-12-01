@@ -1,0 +1,22 @@
+/* Décor de jeu : les vues historiques existantes restent disponibles. */
+.game-skip{position:fixed;top:-100px;left:1rem;z-index:100;background:#fff2cf;color:#23190e;padding:1rem}.game-skip:focus{top:1rem}
+.temple-room .world{background:#151412}
+.temple-room .panorama{background:url('assets/temple-medgeek.jpg') center/cover no-repeat}
+.temple-room .scene-layer,.temple-room .sun{visibility:hidden}
+.temple-room .sky-glow{background:linear-gradient(180deg,rgba(0,0,0,.7),transparent 30%,rgba(0,0,0,.1))}
+.temple-room .haze{background:radial-gradient(ellipse at 50% 70%,transparent 25%,rgba(0,0,0,.45))}
+.temple-room .site-list{visibility:hidden}
+.temple-room .panel{background:linear-gradient(155deg,#202422,#111b1c);border-left:1px solid #80673e}
+.panel-heading p,.help,.save-status{font-size:.875rem;line-height:1.55}
+.panel-heading h1{font-size:clamp(1.7rem,2.4vw,2.4rem);line-height:1.25;color:#fae3b4}
+.play-guide{margin:.5rem 0 1rem;padding:.75rem;border:1px solid #79613f;border-radius:.4rem;color:#f5e2bd}
+.play-guide summary{cursor:pointer;font-size:1rem;font-weight:600}.play-guide p{font-size:.875rem;line-height:1.6}
+.board-position{font-size:.875rem;color:#ecd6ac;line-height:1.5;margin:0 0 .75rem;min-height:2.6em}
+.panel button,.player-names input,.range-label{font-size:.875rem}.panel button{min-height:44px}
+.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-actions .edition{display:none}.top-actions button{min-height:44px;font-size:.875rem}
+.turn-card span:not(.turn-dot){font-size:.875rem}.section-title h2{font-size:1rem}.save-actions button{font-size:.875rem}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid #ffd47e;outline-offset:4px}
+@media(min-width:1000px){.app{grid-template-columns:minmax(0,1fr) 370px}.world{position:sticky;top:0;height:100dvh}.panel{height:100dvh;overflow-y:auto}.temple-room .landmark{top:19%}.topbar{padding:24px}.scene-bottom{left:24px;right:24px}}
+@media(max-width:999px){.topbar{align-items:flex-start;padding:18px}.top-actions{max-width:230px}.temple-room .landmark{top:24%}.panel{padding:24px}.world{min-height:640px}}
+@media(max-width:600px){.brand small{display:none}.brand strong{font-size:.9rem}.brand-icon{display:none}.top-actions{max-width:190px;gap:6px}.top-actions button{padding:8px;font-size:.75rem}.top-actions .icon-button{width:44px}.temple-room .landmark{top:22%;left:5%}.landmark strong{font-size:1.2rem}.landmark-index{display:none}.scene-bottom .site-list{display:none}.scene-bottom{bottom:15px;left:14px;right:14px}.scene-bottom p{max-width:230px}.world{min-height:560px;height:75dvh}.panel{min-height:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
