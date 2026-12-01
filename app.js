@@ -431,6 +431,13 @@ function drawPiece({p,pos}){
   }
   ctx.restore();
 }
+function updateBoardPosition(){
+  const p=state.board[keyCell.r][keyCell.c];
+  const name=p?`${pieceNames[pieceArtName(p)]}, ${p.c==='w'?'camp clair':'camp sombre'}`:'case vide';
+  const selectedText=selected?` Pièce sélectionnée en ${files[selected.c]}${8-selected.r}. ${legal.length} destination(s) légale(s).`:'';
+  const text=`Case ${files[keyCell.c]}${8-keyCell.r} : ${name}.${selectedText}`;
+  if($('board-position').textContent!==text)$('board-position').textContent=text;
+}
 function updateLandscape(){
   const angle=((currentYaw%360)+360)%360;
   const nearest=scenes.map((scene,i)=>({i,d:Math.abs(((angle-scene.angle+540)%360)-180)})).sort((a,b)=>a.d-b.d);
@@ -440,11 +447,11 @@ function updateLandscape(){
   $('compassNeedle').style.transform=`rotate(${currentYaw+45}deg)`;
   const shifted=(angle+25)%360;let index=0;
   for(let i=places.length-1;i>=0;i--)if(shifted>=places[i].angle){index=i;break;}
-  const place=places[index];$('landmarkRegion').textContent=place.region;$('landmarkName').textContent=place.name;$('landmarkIndex').textContent=String(index+1).padStart(2,'0')+' / 07';
+  const place=world.closest('body').classList.contains('temple-room')?{region:'LA SALLE DES DYNASTIES',name:'À la lueur des torches'}:places[index];$('landmarkRegion').textContent=place.region;$('landmarkName').textContent=place.name;$('landmarkIndex').textContent=document.body.classList.contains('temple-room')?'TEMPLE':String(index+1).padStart(2,'0')+' / 07';
   $('sun').style.left=(64-Math.sin(currentYaw*Math.PI/180)*26)+'%';
   $('sun').style.top=(18-(pitch-48)*.15)+'%';
 }
-function render(){if(!size.w)return;if(scenicMode){ctx.clearRect(0,0,size.w,size.h);squarePolys=[];}else drawBoard();updateLandscape();}
+function render(){if(state)updateBoardPosition();if(!size.w)return;if(scenicMode){ctx.clearRect(0,0,size.w,size.h);squarePolys=[];}else drawBoard();updateLandscape();}
 function startAnimation(){if(!framePending){framePending=true;requestAnimationFrame(animation);}}
 function animation(){
   framePending=false;
@@ -468,7 +475,7 @@ canvas.addEventListener('pointerup',e=>{if(!wasDrag&&!scenicMode){const p=localP
 canvas.addEventListener('pointercancel',()=>{dragging=false;pointerStart=null;wasDrag=false;});
 canvas.addEventListener('pointerleave',()=>{if(!dragging){hover=null;render();}});
 canvas.tabIndex=0;
-canvas.addEventListener('keydown',e=>{let handled=true;if(e.key==='ArrowUp')keyCell.r=Math.max(0,keyCell.r-1);else if(e.key==='ArrowDown')keyCell.r=Math.min(7,keyCell.r+1);else if(e.key==='ArrowLeft')keyCell.c=Math.max(0,keyCell.c-1);else if(e.key==='ArrowRight')keyCell.c=Math.min(7,keyCell.c+1);else if(e.key==='Enter'||e.key===' ')choose(keyCell.r,keyCell.c);else handled=false;if(handled){e.preventDefault();hover={...keyCell};render();}});
+canvas.addEventListener('keydown',e=>{let handled=true;if(e.key==='ArrowUp')keyCell.r=Math.max(0,keyCell.r-1);else if(e.key==='ArrowDown')keyCell.r=Math.min(7,keyCell.r+1);else if(e.key==='ArrowLeft')keyCell.c=Math.max(0,keyCell.c-1);else if(e.key==='ArrowRight')keyCell.c=Math.min(7,keyCell.c+1);else if(e.key==='Enter'||e.key===' ')choose(keyCell.r,keyCell.c);else if(e.key==='Escape'){selected=null;legal=[];}else handled=false;if(handled){e.preventDefault();hover={...keyCell};render();}});
 $('followBtn').addEventListener('click',()=>setMode('follow'));
 $('fixedBtn').addEventListener('click',()=>setMode('fixed'));
 $('computerMode').addEventListener('click',()=>setGameType('computer'));
@@ -518,7 +525,14 @@ $('angleRange').addEventListener('input',e=>{const base=mode==='follow'?(state.t
 $('heightRange').addEventListener('input',e=>{pitch=Number(e.target.value);markViewChanged();updateControls();render();});
 $('zoomRange').addEventListener('input',e=>{zoom=Number(e.target.value)/100;markViewChanged();updateControls();render();});
 document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>{const preset=button.dataset.preset;const value=preset==='front'?0:preset==='left'?-90:90;const base=mode==='follow'?(state.turn==='b'?180:0):fixedBase;targetYaw=base+value;yawOffset=value;markViewChanged();updateControls();startAnimation();}));
-$('newGame').addEventListener('click',()=>reset(true));$('undoBtn').addEventListener('click',undo);
+$('decorBtn').addEventListener('click',()=>{
+  const temple=document.body.classList.toggle('temple-room');
+  $('decorBtn').setAttribute('aria-pressed',String(temple));
+  $('decorBtn').textContent=temple?'Décor : temple':'Décor : paysages';
+  document.querySelector('.edition').textContent=temple?'LA SALLE DES DYNASTIES':'L’ÉGYPTE VIVANTE · 360°';
+  render();
+});
+$('newGame').addEventListener('click',()=>{if(!state.moves.length||confirm('Commencer une nouvelle partie ? La partie en cours non sauvegardée sera perdue.'))reset(true);});$('undoBtn').addEventListener('click',undo);
 $('saveGame').addEventListener('click',saveGame);$('resumeGame').addEventListener('click',resumeGame);
 $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').classList.toggle('active',soundOn);$('soundBtn').setAttribute('aria-label',soundOn?'Désactiver les sons':'Activer les sons');if(soundOn)chirp(false);});
 function chirp(capture){if(!soundOn)return;try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(capture?330:440,audioCtx.currentTime);osc.frequency.exponentialRampToValueAtTime(capture?220:550,audioCtx.currentTime+.13);gain.gain.setValueAtTime(.08,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.18);osc.connect(gain).connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.18);}catch(_){}}
